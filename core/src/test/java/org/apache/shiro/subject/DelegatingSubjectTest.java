@@ -243,16 +243,15 @@ public class DelegatingSubjectTest {
         Serializable preLoginSessionId = preLoginSession.getId();
 
         subject.login(new UsernamePasswordToken("user1", "user1"));
-        assertThat(subject.isAuthenticated()).isTrue();
+        assertTrue(subject.isAuthenticated());
 
         Session postLoginSession = subject.getSession(false);
-        assertThat(postLoginSession).isNotNull();
+        assertNotNull(postLoginSession);
 
-        assertThat(preLoginSessionId).as("session ID should change on login (session fixation protection)")
-                .isNotEqualTo(postLoginSession.getId());
-        assertThat(postLoginSession.getAttribute("tenantId"))
-                .as("session attributes set before login must survive session rotation")
-                .isEqualTo("ACME");
+        assertNotEquals(preLoginSessionId, postLoginSession.getId(),
+                "session ID should change on login (session fixation protection)");
+        assertEquals("ACME", postLoginSession.getAttribute("tenantId"),
+                "session attributes set before login must survive session rotation");
     }
 
     @Test
